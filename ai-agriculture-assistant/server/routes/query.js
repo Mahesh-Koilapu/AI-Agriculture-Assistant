@@ -45,7 +45,7 @@ router.post('/ask', auth, upload.single('image'), async (req, res) => {
       return res.status(400).json({ message: 'Data missing in request. Please refresh and try again.' });
     }
 
-    const { crop, problemType, description } = req.body;
+    const { crop, problemType, description, language } = req.body;
     const imagePath = req.file ? `/uploads/${req.file.filename}` : null;
 
     const query = new CropQuery({ 
@@ -53,30 +53,52 @@ router.post('/ask', auth, upload.single('image'), async (req, res) => {
       crop, 
       problemType, 
       description,
+      language: language || 'English',
       image: imagePath
     });
     await query.save();
     console.log('Query saved to DB');
 
     let prompt;
-    if (problemType === 'Crop Suggestion & Cost') {
-      prompt = `You are an agriculture expert in India. A farmer is asking for crop suggestions and estimated costs. 
+    const currentDate = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+    const targetLanguage = language || 'English';
+
+    if (problemType === 'Crop Suggestion') {
+      prompt = `You are an expert Indian Agronomist and Market Analyst. 
+      Today's Date: ${currentDate}.
+      A farmer is asking for crop suggestions and estimated costs for their region in India.
       Context: They are currently considering ${crop} or looking for alternatives. 
       User Request: ${description}. 
-      Please provide:
-      1. Best crops to grow right now in India based on the current season.
-      2. Estimated cost of cultivation per acre for these crops (in INR).
-      3. Expected market price and potential profit.
-      4. Brief guidance on soil and water requirements.
-      Structure your response with clear headings like "Recommended Crops", "Cost Estimation", and "Market Outlook".`;
+      
+      IMPORTANT: You MUST write your entire response in ${targetLanguage}.
+      
+      Please provide a HIGHLY SPECIFIC response for the current season (${currentDate}):
+      1. Best 3 crops to grow right now in India.
+      2. Detailed estimated cost of cultivation per acre (Seeds, Fertilizers, Labor, Irrigation) in INR.
+      3. Expected yield per acre and current market price per quintal.
+      4. Potential profit calculation per acre.
+      5. Brief water and soil suitability guidance.
+      
+      Structure your response with clear headings in ${targetLanguage}: "Recommended Crops", "Cost Estimation", "Market Outlook", and "Expert Tips".
+      Use bold text for numbers and crop names.`;
     } else {
-      prompt = `You are an agriculture expert in India. A farmer growing ${crop} is facing ${problemType}: ${description}. 
-      Explain the issue in simple language, provide clear steps for diagnosis, and give safe, practical solutions suitable for Indian farms. 
-      Structure your response with headings like "Problem Explanation", "Diagnosis Steps", and "Solutions".`;
+      prompt = `You are an expert Indian Agronomist. 
+      Today's Date: ${currentDate}.
+      A farmer growing ${crop} is facing ${problemType}: ${description}. 
+      
+      IMPORTANT: You MUST write your entire response in ${targetLanguage}.
+      
+      Please provide:
+      1. Clear explanation of the problem in simple terms.
+      2. Step-by-step diagnosis (Visual, Soil, Pests).
+      3. Immediate practical solutions (Organic and Safe Chemical).
+      4. Prevention tips for the future.
+      
+      Structure your response with headings in ${targetLanguage}: "Problem Explanation", "Diagnosis Steps", "Solutions", and "Prevention".`;
     }
     
     console.log('Calling AI service with prompt:', prompt.substring(0, 100) + '...');
-    const aiResponse = await getAIResponse(prompt);
+    const aiResponse = await getAIResponse(prompt, targetLanguage);
     console.log('AI response received:', aiResponse.substring(0, 100) + '...');
 
     // Update the query with the AI response

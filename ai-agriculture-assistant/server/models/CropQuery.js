@@ -5,6 +5,7 @@ const cropQuerySchema = new mongoose.Schema({
   crop: { type: String, required: true },
   problemType: { type: String, required: true },
   description: { type: String, required: true },
+  language: { type: String, default: 'English' },
   image: { type: String },
   aiResponse: { type: String },
   createdAt: { type: Date, default: Date.now }

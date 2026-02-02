@@ -1,19 +1,51 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import Header from '../components/Header';
 import Loader from '../components/Loader';
 import ErrorMessage from '../components/ErrorMessage';
 import WeatherView from '../components/WeatherView';
 import MarketView from '../components/MarketView';
+import Logo from '../components/Logo';
 
-const crops = ["Rice", "Cotton", "Chilli", "Maize"];
-const problems = ["Disease", "Pest", "Low yield", "Fertilizer guidance", "Crop Suggestion & Cost"];
+const crops = [
+	"Rice", "Wheat", "Cotton", "Chilli", "Maize", "Sugarcane", "Soybean", "Groundnut", 
+	"Mustard", "Sunflower", "Tobacco", "Jute", "Tea", "Coffee", "Rubber", "Coconut", 
+	"Areca nut", "Black pepper", "Cardamom", "Ginger", "Turmeric", "Garlic", "Onion", 
+	"Potato", "Tomato", "Brinjal", "Cabbage", "Cauliflower", "Lady finger", "Bitter gourd", 
+	"Bottle gourd", "Pumpkin", "Watermelon", "Muskmelon", "Mango", "Banana", "Citrus", 
+	"Guava", "Papaya", "Pomegranate", "Apple", "Grapes", "Strawberry", "Chickpea", 
+	"Pigeon pea", "Mung bean", "Urad bean", "Lentil", "Peas", "Cumin", "Coriander", 
+	"Fennel", "Fenugreek", "Barley", "Millet", "Sorghum", "Ragi", "Bajra", "Rubber",
+	"Pineapple", "Jackfruit", "Custard Apple", "Sapodilla", "Cashew", "Walnut", "Almond",
+	"Vanilla", "Cocoa", "Cloves", "Nutmeg", "Cinnamon", "Saffron", "Aloe Vera", "Ashwagandha",
+	"Opium", "Hemp", "Mulberry", "Mushroom", "Bamboo", "Eucalyptus", "Teak", "Sandalwood"
+];
+
+const problems = [
+	"Disease", "Pest", "Low yield", "Fertilizer guidance", "Crop Suggestion", 
+	"Soil health", "Irrigation management", "Weed control", "Harvesting time", 
+	"Post-harvest storage", "Weather impact", "Organic farming", "Seed quality", 
+	"Cost estimation", "Market prices", "Growth issues", "Yellowing of leaves",
+	"Stunted growth", "Root rot", "Fruit dropping", "Wilting", "Nutrient deficiency",
+	"Water logging", "Soil salinity", "Frost damage", "Heat stress", "Bacterial blight",
+	"Fungal infection", "Viral mosaic", "Stem borer", "Aphid infestation", "Whitefly attack",
+	"Termite damage", "Soil acidity", "Potassium deficiency", "Iron chlorosis"
+];
+
+const languages = [
+	"English", "Hindi", "Telugu", "Tamil", "Kannada", "Malayalam", "Marathi", "Gujarati", 
+	"Punjabi", "Bengali", "Odia", "Assamese", "Urdu", "Sanskrit", "Spanish", "French", 
+	"German", "Italian", "Portuguese", "Russian", "Chinese", "Japanese", "Korean", 
+	"Arabic", "Turkish", "Persian", "Dutch", "Polish", "Vietnamese", "Thai", 
+	"Indonesian", "Malay", "Filipino", "Swahili", "Amharic", "Zulu", "Xhosa", 
+	"Afrikaans", "Hebrew", "Greek"
+];
 
 const Dashboard = ({ token, setToken }) => {
 	const [view, setView] = useState('home'); // 'home' or 'diagnosis'
 	const [crop, setCrop] = useState('');
 	const [problemType, setProblemType] = useState('');
+	const [selectedLanguage, setSelectedLanguage] = useState('English');
 	const [description, setDescription] = useState('');
 	const [image, setImage] = useState(null);
 	const [previewUrl, setPreviewUrl] = useState(null);
@@ -26,6 +58,15 @@ const Dashboard = ({ token, setToken }) => {
 	const navigate = useNavigate();
 
 	useEffect(() => {
+		const fetchUserLang = async () => {
+			try {
+				const res = await axios.get('http://127.0.0.1:5000/api/auth/me', {
+					headers: { Authorization: `Bearer ${token}` }
+				});
+				if (res.data.language) setSelectedLanguage(res.data.language);
+			} catch (err) {}
+		};
+		fetchUserLang();
 		fetchHistory();
 		// eslint-disable-next-line
 	}, []);
@@ -61,6 +102,7 @@ const Dashboard = ({ token, setToken }) => {
 		formData.append('crop', crop);
 		formData.append('problemType', problemType);
 		formData.append('description', description);
+		formData.append('language', selectedLanguage);
 		if (image) {
 			formData.append('image', image);
 		}
@@ -97,7 +139,7 @@ const Dashboard = ({ token, setToken }) => {
 
 	useEffect(() => {
 		// Ensure view starts at top when changed
-		window.scrollTo(0, 0);
+		// window.scrollTo(0, 0);
 	}, [view]);
 
 	const handleLogout = () => {
@@ -151,9 +193,9 @@ const Dashboard = ({ token, setToken }) => {
 			top: 0,
 			left: 0
 		}}>
-			<Header />
 			
 			<div key={view} style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+				<>
 				{view === 'weather' ? (
 					<WeatherView onBack={() => setView('home')} />
 				) : view === 'market' ? (
@@ -168,23 +210,29 @@ const Dashboard = ({ token, setToken }) => {
 						pointerEvents: 'none'
 					}}>
 						<img 
-							src="https://images.unsplash.com/photo-1560493676-04071c5f467b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80" 
-							alt="Smart Agriculture" 
+							src="https://images.unsplash.com/photo-1628352081506-83c43123ed6d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80" 
+							alt="AI Agriculture" 
 							style={{ 
 								width: '100%', 
 								height: '100%', 
 								objectFit: 'cover',
-								filter: 'brightness(0.5)',
-								animation: 'bg-zoom 40s linear infinite alternate',
+								filter: 'brightness(0.4) saturate(1.2)',
+								animation: 'bg-zoom 60s linear infinite alternate',
 								transformOrigin: 'center'
 							}}
 						/>
-						{/* High-Tech Gradient Overlay */}
+						{/* Multi-Layered Tech Overlay */}
 						<div style={{ 
 							position: 'absolute', 
 							top: 0, left: 0, right: 0, bottom: 0, 
-							background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(15, 23, 42, 0.6) 100%)',
+							background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(15, 23, 42, 0.7) 100%)',
 							zIndex: 1 
+						}}></div>
+						<div style={{ 
+							position: 'absolute', 
+							top: 0, left: 0, right: 0, bottom: 0, 
+							background: 'radial-gradient(circle at center, transparent 0%, rgba(15, 23, 42, 0.4) 100%)',
+							zIndex: 2 
 						}}></div>
 					</div>
 
@@ -268,8 +316,10 @@ const Dashboard = ({ token, setToken }) => {
 					
 					{/* Top Status Bar */}
 					<div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-						<div style={{ display: 'flex', alignItems: 'center', gap: 15 }}>
-							<button 
+						<div style={{ display: 'flex', alignItems: 'center', gap: 25 }}>
+							<Logo size={48} />
+							<div style={{ display: 'flex', alignItems: 'center', gap: 15 }}>
+								<button 
 								onClick={() => setView('home')}
 								style={{ 
 									background: '#2e7d32', 
@@ -296,8 +346,9 @@ const Dashboard = ({ token, setToken }) => {
 								<span style={{ fontSize: 13, fontWeight: 700, color: '#475569' }}>AI Expert Online</span>
 							</div>
 						</div>
-						
-						<div style={{ display: 'flex', gap: 12 }}>
+					</div>
+					
+					<div style={{ display: 'flex', gap: 12 }}>
 							<button 
 								onClick={() => setShowHistory(!showHistory)} 
 								style={{ 
@@ -341,46 +392,46 @@ const Dashboard = ({ token, setToken }) => {
 						{/* Left: Interactive Diagnosis Form */}
 						<div className="custom-scroll no-print stagger-in" style={{ 
 							flex: '0 0 460px', 
-							background: 'rgba(255, 255, 255, 0.1)', 
+							background: 'rgba(15, 23, 42, 0.85)', 
 							padding: '45px 40px', 
 							borderRadius: 45, 
-							boxShadow: '0 30px 70px rgba(0,0,0,0.3)', 
-							border: '1px solid rgba(255, 255, 255, 0.15)', 
+							boxShadow: '0 40px 100px rgba(0,0,0,0.5)', 
+							border: '1px solid rgba(255, 255, 255, 0.1)', 
 							overflowY: 'auto',
 							display: 'flex',
 							flexDirection: 'column',
-							backdropFilter: 'blur(30px)',
+							backdropFilter: 'blur(30px) saturate(150%)',
 							position: 'relative',
 							zIndex: 2
 						}}>
-							<div style={{ marginBottom: 40, textAlign: 'left' }}>
-								<h3 style={{ color: '#10b981', margin: '0 0 12px 0', fontSize: 32, fontWeight: 900, letterSpacing: '-1.5px', textShadow: '0 0 15px rgba(16, 185, 129, 0.2)' }}>Quick Diagnosis</h3>
-								<p style={{ margin: 0, color: '#fff', fontSize: 16, fontWeight: 500, lineHeight: 1.5, opacity: 0.8 }}>Fill in the details below to receive expert AI-powered solutions.</p>
+							<div style={{ marginBottom: 25, textAlign: 'left' }}>
+								<h3 style={{ color: '#10b981', margin: '0 0 8px 0', fontSize: 28, fontWeight: 900, letterSpacing: '-1.2px', textShadow: '0 0 15px rgba(16, 185, 129, 0.3)' }}>Quick Diagnosis</h3>
+								<p style={{ margin: 0, color: 'rgba(255, 255, 255, 0.9)', fontSize: 14, fontWeight: 500, lineHeight: 1.4 }}>Fill in the details below to receive expert AI-powered solutions.</p>
 							</div>
 
 							<form onSubmit={handleSubmit} style={{ 
 								display: 'flex', 
 								flexDirection: 'column', 
-								gap: 32,
+								gap: 20,
 								textAlign: 'left'
 							}}>
-								<div className="input-group" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+								<div className="input-group" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
 									<label style={{ 
-										fontSize: 14, 
+										fontSize: 11, 
 										fontWeight: 900, 
 										color: '#10b981', 
 										textTransform: 'uppercase',
-										letterSpacing: '1px',
+										letterSpacing: '1.5px',
 										marginLeft: 4
 									}}>Target Crop</label>
 									<div style={{ position: 'relative' }}>
 										<select value={crop} onChange={e => setCrop(e.target.value)} required style={{ 
 											width: '100%', 
-											padding: '18px 24px', 
-											borderRadius: 20, 
-											border: '1px solid rgba(255,255,255,0.2)', 
+											padding: '14px 20px', 
+											borderRadius: 16, 
+											border: '1px solid rgba(255,255,255,0.15)', 
 											background: 'rgba(255,255,255,0.05)', 
-											fontSize: 16, 
+											fontSize: 14, 
 											fontWeight: 700,
 											color: '#fff',
 											appearance: 'none',
@@ -389,32 +440,32 @@ const Dashboard = ({ token, setToken }) => {
 											backdropFilter: 'blur(10px)'
 										}}
 										onFocus={e => { e.target.style.borderColor = '#10b981'; e.target.style.background = 'rgba(255,255,255,0.1)'; }}
-										onBlur={e => { e.target.style.borderColor = 'rgba(255,255,255,0.2)'; e.target.style.background = 'rgba(255,255,255,0.05)'; }}
+										onBlur={e => { e.target.style.borderColor = 'rgba(255,255,255,0.15)'; e.target.style.background = 'rgba(255,255,255,0.05)'; }}
 										>
-											<option value="" style={{ background: '#1e293b' }}>Select your crop</option>
-											{crops.map(c => <option key={c} value={c} style={{ background: '#1e293b' }}>{c}</option>)}
+											<option value="" style={{ background: '#0f172a', color: '#fff' }}>Select your crop</option>
+											{crops.map(c => <option key={c} value={c} style={{ background: '#0f172a', color: '#fff' }}>{c}</option>)}
 										</select>
-										<span style={{ position: 'absolute', right: 24, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: '#10b981', fontSize: 14 }}>▼</span>
+										<span style={{ position: 'absolute', right: 20, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: '#10b981', fontSize: 12 }}>▼</span>
 									</div>
 								</div>
 
-								<div className="input-group" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+								<div className="input-group" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
 									<label style={{ 
-										fontSize: 14, 
+										fontSize: 11, 
 										fontWeight: 900, 
 										color: '#10b981', 
 										textTransform: 'uppercase',
-										letterSpacing: '1px',
+										letterSpacing: '1.5px',
 										marginLeft: 4
 									}}>Primary Issue</label>
 									<div style={{ position: 'relative' }}>
 										<select value={problemType} onChange={e => setProblemType(e.target.value)} required style={{ 
 											width: '100%', 
-											padding: '18px 24px', 
-											borderRadius: 20, 
-											border: '1px solid rgba(255,255,255,0.2)', 
+											padding: '14px 20px', 
+											borderRadius: 16, 
+											border: '1px solid rgba(255,255,255,0.15)', 
 											background: 'rgba(255,255,255,0.05)', 
-											fontSize: 16, 
+											fontSize: 14, 
 											fontWeight: 700,
 											color: '#fff',
 											appearance: 'none',
@@ -423,22 +474,90 @@ const Dashboard = ({ token, setToken }) => {
 											backdropFilter: 'blur(10px)'
 										}}
 										onFocus={e => { e.target.style.borderColor = '#10b981'; e.target.style.background = 'rgba(255,255,255,0.1)'; }}
-										onBlur={e => { e.target.style.borderColor = 'rgba(255,255,255,0.2)'; e.target.style.background = 'rgba(255,255,255,0.05)'; }}
+										onBlur={e => { e.target.style.borderColor = 'rgba(255,255,255,0.15)'; e.target.style.background = 'rgba(255,255,255,0.05)'; }}
 										>
-											<option value="" style={{ background: '#1e293b' }}>What's the problem?</option>
-											{problems.map(p => <option key={p} value={p} style={{ background: '#1e293b' }}>{p}</option>)}
+											<option value="" style={{ background: '#0f172a', color: '#fff' }}>What's the problem?</option>
+											{problems.map(p => <option key={p} value={p} style={{ background: '#0f172a', color: '#fff' }}>{p}</option>)}
 										</select>
-										<span style={{ position: 'absolute', right: 24, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: '#10b981', fontSize: 14 }}>▼</span>
+										<span style={{ position: 'absolute', right: 20, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: '#10b981', fontSize: 12 }}>▼</span>
 									</div>
 								</div>
 
-								<div className="input-group" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+								<div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 15 }}>
+									<div className="input-group" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+										<label style={{ 
+											fontSize: 11, 
+											fontWeight: 900, 
+											color: '#10b981', 
+											textTransform: 'uppercase',
+											letterSpacing: '1.5px',
+											marginLeft: 4
+										}}>Input Language</label>
+										<div style={{ position: 'relative' }}>
+											<select value={selectedLanguage} onChange={e => setSelectedLanguage(e.target.value)} required style={{ 
+												width: '100%', 
+												padding: '14px 20px', 
+												borderRadius: 16, 
+												border: '1px solid rgba(255,255,255,0.15)', 
+												background: 'rgba(255,255,255,0.05)', 
+												fontSize: 14, 
+												fontWeight: 700,
+												color: '#fff',
+												appearance: 'none',
+												cursor: 'pointer',
+												transition: 'all 0.3s',
+												backdropFilter: 'blur(10px)'
+											}}
+											onFocus={e => { e.target.style.borderColor = '#10b981'; e.target.style.background = 'rgba(255,255,255,0.1)'; }}
+											onBlur={e => { e.target.style.borderColor = 'rgba(255,255,255,0.15)'; e.target.style.background = 'rgba(255,255,255,0.05)'; }}
+											>
+												{languages.map(l => <option key={l} value={l} style={{ background: '#0f172a', color: '#fff' }}>{l}</option>)}
+											</select>
+											<span style={{ position: 'absolute', right: 20, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: '#10b981', fontSize: 12 }}>▼</span>
+										</div>
+									</div>
+
+									<div className="input-group" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+										<label style={{ 
+											fontSize: 11, 
+											fontWeight: 900, 
+											color: '#10b981', 
+											textTransform: 'uppercase',
+											letterSpacing: '1.5px',
+											marginLeft: 4
+										}}>Response Language</label>
+										<div style={{ position: 'relative' }}>
+											<select value={selectedLanguage} onChange={e => setSelectedLanguage(e.target.value)} required style={{ 
+												width: '100%', 
+												padding: '14px 20px', 
+												borderRadius: 16, 
+												border: '1px solid rgba(255,255,255,0.15)', 
+												background: 'rgba(255,255,255,0.05)', 
+												fontSize: 14, 
+												fontWeight: 700,
+												color: '#fff',
+												appearance: 'none',
+												cursor: 'pointer',
+												transition: 'all 0.3s',
+												backdropFilter: 'blur(10px)'
+											}}
+											onFocus={e => { e.target.style.borderColor = '#10b981'; e.target.style.background = 'rgba(255,255,255,0.1)'; }}
+											onBlur={e => { e.target.style.borderColor = 'rgba(255,255,255,0.15)'; e.target.style.background = 'rgba(255,255,255,0.05)'; }}
+											>
+												{languages.map(l => <option key={l} value={l} style={{ background: '#0f172a', color: '#fff' }}>{l}</option>)}
+											</select>
+											<span style={{ position: 'absolute', right: 20, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: '#10b981', fontSize: 12 }}>▼</span>
+										</div>
+									</div>
+								</div>
+
+								<div className="input-group" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
 									<label style={{ 
-										fontSize: 14, 
+										fontSize: 11, 
 										fontWeight: 900, 
 										color: '#10b981', 
 										textTransform: 'uppercase',
-										letterSpacing: '1px',
+										letterSpacing: '1.5px',
 										marginLeft: 4
 									}}>Detailed Observation</label>
 									<textarea 
@@ -448,30 +567,30 @@ const Dashboard = ({ token, setToken }) => {
 										required 
 										style={{ 
 											width: '100%', 
-											padding: '20px 24px', 
-											borderRadius: 25, 
-											border: '1px solid rgba(255,255,255,0.2)', 
+											borderRadius: 18, 
+											border: '1px solid rgba(255,255,255,0.15)', 
 											background: 'rgba(255,255,255,0.05)', 
-											fontSize: 16, 
+											fontSize: 14, 
 											fontWeight: 600,
 											color: '#fff',
-											minHeight: 140, 
+											minHeight: 100, 
+											padding: '14px 20px',
 											resize: 'none',
 											transition: 'all 0.3s',
 											backdropFilter: 'blur(10px)'
 										}}
 										onFocus={e => { e.target.style.borderColor = '#10b981'; e.target.style.background = 'rgba(255,255,255,0.1)'; }}
-										onBlur={e => { e.target.style.borderColor = 'rgba(255,255,255,0.2)'; e.target.style.background = 'rgba(255,255,255,0.05)'; }}
+										onBlur={e => { e.target.style.borderColor = 'rgba(255,255,255,0.15)'; e.target.style.background = 'rgba(255,255,255,0.05)'; }}
 									/>
 								</div>
 
 								<div className="input-group" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
 									<label style={{ 
-										fontSize: 14, 
+										fontSize: 13, 
 										fontWeight: 900, 
-										color: '#1e293b', 
+										color: '#10b981', 
 										textTransform: 'uppercase',
-										letterSpacing: '1px',
+										letterSpacing: '1.5px',
 										marginLeft: 4
 									}}>Upload Reference</label>
 									<label style={{ 
@@ -482,31 +601,32 @@ const Dashboard = ({ token, setToken }) => {
 										gap: 12, 
 										padding: previewUrl ? '10px' : '30px', 
 										borderRadius: 20, 
-										border: '2px dashed #cbd5e1', 
-										background: '#f8fafc', 
+										border: '2px dashed rgba(255,255,255,0.2)', 
+										background: 'rgba(255,255,255,0.03)', 
 										cursor: 'pointer',
 										transition: 'all 0.3s',
 										textAlign: 'center',
 										minHeight: previewUrl ? '160px' : 'auto',
 										overflow: 'hidden',
-										position: 'relative'
+										position: 'relative',
+										backdropFilter: 'blur(10px)'
 									}}
-									onMouseOver={e => { e.currentTarget.style.borderColor = '#10b981'; e.currentTarget.style.background = '#f0fdf4'; }}
-									onMouseOut={e => { e.currentTarget.style.borderColor = '#cbd5e1'; e.currentTarget.style.background = '#f8fafc'; }}
+									onMouseOver={e => { e.currentTarget.style.borderColor = '#10b981'; e.currentTarget.style.background = 'rgba(16, 185, 129, 0.05)'; }}
+									onMouseOut={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.2)'; e.currentTarget.style.background = 'rgba(255,255,255,0.03)'; }}
 									>
 										{previewUrl ? (
 											<div style={{ position: 'relative', width: '100%', height: '100%' }}>
 												<img src={previewUrl} alt="Preview" style={{ width: '100%', height: '140px', objectFit: 'cover', borderRadius: 12 }} />
-												<div style={{ position: 'absolute', top: 10, right: 10, background: 'rgba(0,0,0,0.6)', color: '#fff', padding: '6px 12px', borderRadius: 20, fontSize: 11, fontWeight: 700, backdropFilter: 'blur(5px)' }}>Change Photo</div>
+												<div style={{ position: 'absolute', top: 10, right: 10, background: 'rgba(16, 185, 129, 0.8)', color: '#fff', padding: '6px 12px', borderRadius: 20, fontSize: 11, fontWeight: 700, backdropFilter: 'blur(5px)' }}>Change Photo</div>
 											</div>
 										) : (
 											<div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
 												<span style={{ fontSize: 32 }}>📸</span>
 												<div>
-													<span style={{ display: 'block', fontSize: 15, fontWeight: 700, color: '#1e293b' }}>
+													<span style={{ display: 'block', fontSize: 15, fontWeight: 700, color: '#fff' }}>
 														{image ? image.name : 'Take or upload a photo'}
 													</span>
-													<span style={{ display: 'block', fontSize: 13, color: '#64748b', marginTop: 4 }}>High quality images help AI accuracy</span>
+													<span style={{ display: 'block', fontSize: 13, color: 'rgba(255,255,255,0.6)', marginTop: 4 }}>High quality images help AI accuracy</span>
 												</div>
 											</div>
 										)}
@@ -548,11 +668,11 @@ const Dashboard = ({ token, setToken }) => {
 						{/* Right: Premium AI Insight Board */}
 						<div className="custom-scroll stagger-in" style={{ 
 							flex: 1, 
-							background: 'rgba(15, 23, 42, 0.4)', 
-							backdropFilter: 'blur(40px) saturate(180%)',
+							background: 'rgba(15, 23, 42, 0.7)', 
+							backdropFilter: 'blur(50px) saturate(200%)',
 							borderRadius: 45, 
-							boxShadow: '0 40px 100px rgba(0,0,0,0.4)', 
-							border: '1px solid rgba(255, 255, 255, 0.1)', 
+							boxShadow: '0 50px 120px rgba(0,0,0,0.6)', 
+							border: '1px solid rgba(16, 185, 129, 0.2)', 
 							overflowY: 'auto',
 							display: 'flex',
 							flexDirection: 'column',
@@ -560,70 +680,78 @@ const Dashboard = ({ token, setToken }) => {
 							animationDelay: '0.1s'
 						}}>
 							{response ? (
-								<div style={{ padding: '60px', animation: 'fadeInScale 0.8s cubic-bezier(0.16, 1, 0.3, 1)' }}>
-									<div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 50 }}>
+								<div style={{ padding: '40px', animation: 'fadeInScale 0.8s cubic-bezier(0.16, 1, 0.3, 1)' }}>
+									<div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 35 }}>
 										<div>
-											<div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
-												<span style={{ padding: '8px 16px', background: 'rgba(16, 185, 129, 0.2)', color: '#34d399', borderRadius: 12, fontSize: 12, fontWeight: 900, textTransform: 'uppercase', letterSpacing: '1px', border: '1px solid rgba(16, 185, 129, 0.3)' }}>High Precision</span>
-												<span style={{ padding: '8px 16px', background: 'rgba(255, 255, 255, 0.05)', color: 'rgba(255,255,255,0.7)', borderRadius: 12, fontSize: 12, fontWeight: 900, textTransform: 'uppercase', letterSpacing: '1px' }}>Agro-AI 4.0</span>
+											<div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+												<span style={{ padding: '8px 16px', background: 'rgba(16, 185, 129, 0.15)', color: '#10b981', borderRadius: 12, fontSize: 11, fontWeight: 900, textTransform: 'uppercase', letterSpacing: '2px', border: '1px solid rgba(16, 185, 129, 0.4)', boxShadow: '0 0 15px rgba(16, 185, 129, 0.2)' }}>High Precision</span>
+												<span style={{ padding: '8px 16px', background: 'rgba(255, 255, 255, 0.05)', color: 'rgba(255,255,255,0.6)', borderRadius: 12, fontSize: 11, fontWeight: 900, textTransform: 'uppercase', letterSpacing: '2px' }}>Agro-AI 4.0</span>
 											</div>
-											<h3 style={{ color: '#fff', margin: 0, fontSize: 36, fontWeight: 900, letterSpacing: '-1.5px', textShadow: '0 0 20px rgba(16, 185, 129, 0.3)' }}>
-												{reportMetadata.type === 'Crop Suggestion & Cost' ? 'Crop Recommendation' : 'Diagnosis Report'}
+											<h3 style={{ color: '#fff', margin: 0, fontSize: 28, fontWeight: 900, letterSpacing: '-1.2px', textShadow: '0 0 30px rgba(16, 185, 129, 0.4)' }}>
+												{reportMetadata.type === 'Crop Suggestion & Cost' ? 'Smart Recommendation' : 'Diagnosis Report'}
 											</h3>
 										</div>
-										<div style={{ display: 'flex', gap: 18, alignItems: 'center' }}>
+										<div style={{ display: 'flex', gap: 15, alignItems: 'center' }}>
 											<button 
 												onClick={handlePrint}
 												className="no-print"
 												style={{
-													background: 'rgba(255, 255, 255, 0.1)',
+													background: 'rgba(255, 255, 255, 0.08)',
 													border: '1px solid rgba(255, 255, 255, 0.2)',
-													borderRadius: 18,
-													padding: '12px 28px',
-													fontSize: 15,
+													borderRadius: 16,
+													padding: '10px 22px',
+													fontSize: 13,
 													fontWeight: 900,
 													color: '#fff',
 													cursor: 'pointer',
 													display: 'flex',
 													alignItems: 'center',
-													gap: 12,
-													backdropFilter: 'blur(10px)',
+													gap: 10,
+													backdropFilter: 'blur(15px)',
 													transition: 'all 0.3s'
 												}}
-												onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.background = 'rgba(255, 255, 255, 0.2)'; }}
-												onMouseOut={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)'; }}
+												onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)'; e.currentTarget.style.borderColor = '#10b981'; }}
+												onMouseOut={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'; e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.2)'; }}
 											>
-												📥 Save PDF
+												📥 Export PDF
 											</button>
-											<div style={{ background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)', width: 72, height: 72, borderRadius: 24, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 15px 35px rgba(16, 185, 129, 0.4)', animation: 'pulse-soft 2s infinite' }}>
-												<img src="https://cdn-icons-png.flaticon.com/512/3063/3063822.png" alt="AI" style={{ width: 40, height: 40, filter: 'brightness(0) invert(1)' }} />
+											<div style={{ background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)', width: 54, height: 54, borderRadius: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 15px 35px rgba(16, 185, 129, 0.4)', border: '1px solid rgba(255, 255, 255, 0.2)' }}>
+												<svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+													<path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" stroke="white" strokeWidth="1.5" strokeLinejoin="round"/>
+													<circle cx="12" cy="12" r="3" stroke="white" strokeWidth="1.5"/>
+												</svg>
 											</div>
 										</div>
 									</div>
 									
-									<div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+									<div style={{ display: 'flex', flexDirection: 'column', gap: 15 }}>
 										{response.split('\n').filter(l => l.trim()).map((line, i) => {
-											const isHeader = line.startsWith('**');
+											const isHeader = line.startsWith('###') || line.startsWith('**');
+											const cleanLine = line.replace(/###\s*|\*\*/g, '').trim();
 											return (
 												<div key={i} style={{ 
-													padding: isHeader ? '0' : '32px',
+													padding: isHeader ? '0' : '20px 25px',
 													background: isHeader ? 'transparent' : 'rgba(255, 255, 255, 0.03)',
-													borderRadius: 28,
-													border: isHeader ? 'none' : '1px solid rgba(255, 255, 255, 0.1)',
-													boxShadow: isHeader ? 'none' : '0 20px 40px rgba(0,0,0,0.1)',
-													marginTop: isHeader && i !== 0 ? 30 : 0,
-													backdropFilter: isHeader ? 'none' : 'blur(15px)',
-													color: '#fff'
+													borderRadius: 20,
+													border: isHeader ? 'none' : '1px solid rgba(255, 255, 255, 0.08)',
+													boxShadow: isHeader ? 'none' : '0 15px 30px rgba(0,0,0,0.1)',
+													marginTop: isHeader && i !== 0 ? 25 : 0,
+													backdropFilter: isHeader ? 'none' : 'blur(20px)',
+													color: '#fff',
+													position: 'relative',
+													overflow: 'hidden'
 												}}>
+													{!isHeader && <div style={{ position: 'absolute', top: 0, left: 0, width: 3, height: '100%', background: '#10b981' }}></div>}
 													<p style={{ 
 														margin: 0,
 														fontWeight: isHeader ? 900 : 500,
 														color: isHeader ? '#10b981' : 'rgba(255, 255, 255, 0.9)',
-														fontSize: isHeader ? '24px' : '18px',
-														lineHeight: 1.8,
-														letterSpacing: isHeader ? '-0.5px' : 'normal'
+														fontSize: isHeader ? '20px' : '15px',
+														lineHeight: 1.5,
+														letterSpacing: isHeader ? '-0.5px' : 'normal',
+														textShadow: isHeader ? '0 0 15px rgba(16, 185, 129, 0.1)' : 'none'
 													}}>
-														{isHeader ? '✔ ' + line.replace(/\*\*/g, '') : line}
+														{isHeader ? '⚡ ' + cleanLine : line}
 													</p>
 												</div>
 											);
@@ -631,22 +759,22 @@ const Dashboard = ({ token, setToken }) => {
 									</div>
 									
 									<div style={{ 
-										marginTop: 60, 
-										padding: '40px', 
+										marginTop: 40, 
+										padding: '30px', 
 										background: 'rgba(15, 23, 42, 0.9)', 
-										borderRadius: 32, 
+										borderRadius: 24, 
 										color: '#fff',
 										display: 'flex',
 										alignItems: 'center',
-										gap: 28,
+										gap: 22,
 										boxShadow: '0 30px 60px rgba(15, 23, 42, 0.4)',
 										backdropFilter: 'blur(20px)',
 										border: '1px solid rgba(255, 255, 255, 0.1)'
 									}}>
-										<div style={{ fontSize: 54, filter: 'drop-shadow(0 0 20px rgba(16, 185, 129, 0.5))' }}>💡</div>
+										<div style={{ fontSize: 44, filter: 'drop-shadow(0 0 20px rgba(16, 185, 129, 0.5))' }}>💡</div>
 										<div>
-											<h4 style={{ margin: '0 0 8px 0', fontSize: 22, fontWeight: 900, color: '#10b981', letterSpacing: '1px', textTransform: 'uppercase' }}>Agronomist Tip</h4>
-											<p style={{ margin: 0, fontSize: 18, opacity: 0.9, lineHeight: 1.6, fontWeight: 500 }}>
+											<h4 style={{ margin: '0 0 6px 0', fontSize: 18, fontWeight: 900, color: '#10b981', letterSpacing: '1px', textTransform: 'uppercase' }}>Agronomist Tip</h4>
+											<p style={{ margin: 0, fontSize: 15, opacity: 0.9, lineHeight: 1.5, fontWeight: 500 }}>
 												Consistency is key. Monitor your field every 48 hours after applying these solutions to ensure optimal recovery.
 											</p>
 										</div>
@@ -654,73 +782,77 @@ const Dashboard = ({ token, setToken }) => {
 								</div>
 							) : (
 								<div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 60, opacity: 0.6 }}>
-									<div style={{ fontSize: 100, marginBottom: 30, animation: 'float 6s ease-in-out infinite' }}>🌱</div>
-									<h3 style={{ fontSize: 28, fontWeight: 900, color: '#1e293b', margin: '0 0 12px 0' }}>Ready for Analysis</h3>
-									<p style={{ fontSize: 18, color: '#64748b', maxWidth: 350, fontWeight: 500, lineHeight: 1.6 }}>Submit your crop details to receive a detailed AI-powered diagnostic report.</p>
+									<div style={{ fontSize: 100, marginBottom: 30, animation: 'float 6s ease-in-out infinite', filter: 'drop-shadow(0 0 30px rgba(16, 185, 129, 0.4))' }}>🌱</div>
+									<h3 style={{ fontSize: 32, fontWeight: 900, color: '#fff', margin: '0 0 12px 0', letterSpacing: '-1px' }}>Ready for Analysis</h3>
+									<p style={{ fontSize: 18, color: 'rgba(255, 255, 255, 0.7)', maxWidth: 400, fontWeight: 500, lineHeight: 1.6 }}>Submit your crop details to receive a detailed AI-powered diagnostic report.</p>
 								</div>
 							)}
 						</div>
 					</div>
 				</div>
 			)}
+			</>
 			</div>
 
-			<style>{`
-				.custom-scroll::-webkit-scrollbar { width: 6px; }
-				.custom-scroll::-webkit-scrollbar-track { background: transparent; }
-				.custom-scroll::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
-				.custom-scroll::-webkit-scrollbar-thumb:hover { background: #cbd5e1; }
-				
-				@keyframes fadeInScale {
-					from { opacity: 0; transform: scale(0.98) translateY(10px); }
-					to { opacity: 1; transform: scale(1) translateY(0); }
-				}
-				@keyframes float {
-					0%, 100% { transform: translateY(0); }
-					50% { transform: translateY(-10px); }
-				}
-				@keyframes pulse-dot {
-					0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.4); }
-					70% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
-					100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
-				}
-				select:focus, textarea:focus {
-					border-color: #22c55e !important;
-					background: #fff !important;
-					outline: none;
-					box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.1) !important;
-				}
-				@keyframes panelSlide {
-					from { transform: translateX(100%); }
-					to { transform: translateX(0); }
-				}
-				@keyframes bg-zoom {
-					0% { transform: scale(1); }
-					50% { transform: scale(1.1); }
-					100% { transform: scale(1); }
-				}
-				.glass-card {
-					background: rgba(255, 255, 255, 0.7) !important;
-					backdrop-filter: blur(12px) !important;
-					border: 1px solid rgba(255, 255, 255, 0.4) !important;
-					box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07) !important;
-				}
-				.glass-card-primary {
-					background: rgba(22, 163, 74, 0.8) !important;
-					backdrop-filter: blur(12px) !important;
-					border: 1px solid rgba(255, 255, 255, 0.2) !important;
-					box-shadow: 0 8px 32px 0 rgba(22, 163, 74, 0.2) !important;
-				}
-				.stagger-in {
-					animation: fadeInScale 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
-				}
-				@media print {
-					.no-print, header, button, .input-group, form, .status-bar, .history-panel { display: none !important; }
-					body, .custom-scroll { overflow: visible !important; height: auto !important; background: #fff !important; }
-					.glass-card, div { border: none !important; box-shadow: none !important; backdrop-filter: none !important; background: transparent !important; }
-					.diagnosis-report { padding: 0 !important; margin: 0 !important; width: 100% !important; }
-				}
-			`}</style>
+			<div>
+				<style>{`
+					.custom-scroll::-webkit-scrollbar { width: 6px; }
+					.custom-scroll::-webkit-scrollbar-track { background: transparent; }
+					.custom-scroll::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+					.custom-scroll::-webkit-scrollbar-thumb:hover { background: #cbd5e1; }
+
+					@keyframes fadeInScale {
+						from { opacity: 0; transform: scale(0.98) translateY(10px); }
+						to { opacity: 1; transform: scale(1) translateY(0); }
+					}
+					@keyframes float {
+						0%, 100% { transform: translateY(0); }
+						50% { transform: translateY(-10px); }
+					}
+					@keyframes pulse-dot {
+						0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.4); }
+						70% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+						100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+					}
+					select:focus, textarea:focus {
+						border-color: #22c55e !important;
+						background: rgba(255, 255, 255, 0.15) !important;
+						outline: none;
+						box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.2) !important;
+						color: #fff !important;
+					}
+					@keyframes panelSlide {
+						from { transform: translateX(100%); }
+						to { transform: translateX(0); }
+					}
+					@keyframes bg-zoom {
+						0% { transform: scale(1); }
+						50% { transform: scale(1.1); }
+						100% { transform: scale(1); }
+					}
+					.glass-card {
+						background: rgba(255, 255, 255, 0.7) !important;
+						backdrop-filter: blur(12px) !important;
+						border: 1px solid rgba(255, 255, 255, 0.4) !important;
+						box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07) !important;
+					}
+					.glass-card-primary {
+						background: rgba(22, 163, 74, 0.8) !important;
+						backdrop-filter: blur(12px) !important;
+						border: 1px solid rgba(255, 255, 255, 0.2) !important;
+						box-shadow: 0 8px 32px 0 rgba(22, 163, 74, 0.2) !important;
+					}
+					.stagger-in {
+						animation: fadeInScale 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+					}
+					@media print {
+						.no-print, header, button, .input-group, form, .status-bar, .history-panel { display: none !important; }
+						body, .custom-scroll { overflow: visible !important; height: auto !important; background: #fff !important; }
+						.glass-card, div { border: none !important; box-shadow: none !important; backdrop-filter: none !important; background: transparent !important; }
+						.diagnosis-report { padding: 0 !important; margin: 0 !important; width: 100% !important; }
+					}
+				`}</style>
+			</div>
 
 			{/* History Side Panel */}
 			{showHistory && (
