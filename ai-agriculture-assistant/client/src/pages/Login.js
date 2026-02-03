@@ -7,7 +7,7 @@ import Loader from '../components/Loader';
 import ErrorMessage from '../components/ErrorMessage';
 import Logo from '../components/Logo';
 
-const Login = ({ setToken }) => {
+const Login = ({ setToken, theme, toggleTheme }) => {
 	const [email, setEmail] = useState('');
 	const [password, setPassword] = useState('');
 	const [loading, setLoading] = useState(false);
@@ -52,16 +52,40 @@ const Login = ({ setToken }) => {
 	};
 
 	return (
-		<div className="login-page-container">
+		<div className="login-page-container" style={{ background: 'var(--bg-primary)' }}>
 			{/* Animated Background Elements */}
 			<div className="login-bg-blob"></div>
 			<div className="login-bg-blob secondary"></div>
+
+			<div style={{ position: 'absolute', top: 30, right: 30, zIndex: 100 }}>
+				<button 
+					onClick={toggleTheme}
+					style={{ 
+						background: 'var(--glass-bg)', 
+						border: '1px solid var(--glass-border)',
+						borderRadius: 12, 
+						padding: '10px 15px',
+						fontSize: 18,
+						cursor: 'pointer',
+						display: 'flex',
+						alignItems: 'center',
+						justifyContent: 'center',
+						transition: 'all 0.2s',
+						boxShadow: '0 4px 12px var(--shadow-color)',
+						color: 'var(--text-primary)',
+						backdropFilter: 'blur(10px)'
+					}}
+					title={theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+				>
+					{theme === 'light' ? '🌙' : '☀️'}
+				</button>
+			</div>
 			
-			<div className="login-card glass-card-dark animate-up" style={{ 
-				background: 'rgba(15, 23, 42, 0.7)', 
+			<div className="login-card animate-up" style={{ 
+				background: 'var(--glass-bg)', 
 				backdropFilter: 'blur(30px)',
-				border: '1px solid rgba(255, 255, 255, 0.1)',
-				boxShadow: '0 50px 100px rgba(0,0,0,0.5)',
+				border: '1px solid var(--glass-border)',
+				boxShadow: '0 50px 100px var(--shadow-color)',
 				padding: '60px 50px'
 			}}>
 				<div style={{ display: 'flex', justifyContent: 'center', marginBottom: '50px' }}>
@@ -70,7 +94,7 @@ const Login = ({ setToken }) => {
 
 				<form onSubmit={handleSubmit} className="login-form">
 					<div className="input-group">
-						<label style={{ color: '#10b981', textTransform: 'uppercase', letterSpacing: '1px', fontSize: '11px', fontWeight: 900 }}>Farmer Identity</label>
+						<label style={{ color: 'var(--accent-color)', textTransform: 'uppercase', letterSpacing: '1px', fontSize: '11px', fontWeight: 900 }}>Farmer Identity</label>
 						<input 
 							type="email" 
 							placeholder="mahesh@gmail.com" 
@@ -78,16 +102,17 @@ const Login = ({ setToken }) => {
 							onChange={e => setEmail(e.target.value)} 
 							required 
 							style={{ 
-								background: 'rgba(255, 255, 255, 0.05)', 
-								border: '1px solid rgba(255, 255, 255, 0.1)',
+								background: 'var(--input-bg)', 
+								border: '1px solid var(--glass-border)',
 								padding: '18px',
 								borderRadius: '16px',
-								fontSize: '16px'
+								fontSize: '16px',
+								color: 'var(--input-text)'
 							}}
 						/>
 					</div>
 					<div className="input-group">
-						<label style={{ color: '#10b981', textTransform: 'uppercase', letterSpacing: '1px', fontSize: '11px', fontWeight: 900 }}>Access Code</label>
+						<label style={{ color: 'var(--accent-color)', textTransform: 'uppercase', letterSpacing: '1px', fontSize: '11px', fontWeight: 900 }}>Access Code</label>
 						<input 
 							type="password" 
 							placeholder="••••••••" 
@@ -95,11 +120,12 @@ const Login = ({ setToken }) => {
 							onChange={e => setPassword(e.target.value)} 
 							required 
 							style={{ 
-								background: 'rgba(255, 255, 255, 0.05)', 
-								border: '1px solid rgba(255, 255, 255, 0.1)',
+								background: 'var(--input-bg)', 
+								border: '1px solid var(--glass-border)',
 								padding: '18px',
 								borderRadius: '16px',
-								fontSize: '16px'
+								fontSize: '16px',
+								color: 'var(--input-text)'
 							}}
 						/>
 					</div>
@@ -112,7 +138,7 @@ const Login = ({ setToken }) => {
 							height: '60px',
 							borderRadius: '16px',
 							marginTop: '20px',
-							background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+							background: 'linear-gradient(135deg, var(--accent-color) 0%, var(--accent-hover) 100%)',
 							fontSize: '18px',
 							fontWeight: 900,
 							letterSpacing: '1px'
@@ -123,9 +149,9 @@ const Login = ({ setToken }) => {
 				</form>
 
 				<div style={{ display: 'flex', alignItems: 'center', margin: '30px 0', gap: '15px' }}>
-					<div style={{ flex: 1, height: '1px', background: 'rgba(255, 255, 255, 0.1)' }}></div>
-					<span style={{ color: 'rgba(255, 255, 255, 0.3)', fontSize: '12px', fontWeight: 800 }}>OR</span>
-					<div style={{ flex: 1, height: '1px', background: 'rgba(255, 255, 255, 0.1)' }}></div>
+					<div style={{ flex: 1, height: '1px', background: 'var(--glass-border)' }}></div>
+					<span style={{ color: 'var(--muted-text)', fontSize: '12px', fontWeight: 800 }}>OR</span>
+					<div style={{ flex: 1, height: '1px', background: 'var(--glass-border)' }}></div>
 				</div>
 
 				<div style={{ display: 'flex', justifyContent: 'center' }}>
@@ -142,8 +168,8 @@ const Login = ({ setToken }) => {
 
 				{error && <ErrorMessage className="mt-4">{error}</ErrorMessage>}
 
-				<div style={{ marginTop: '40px', color: 'rgba(255, 255, 255, 0.5)', fontSize: '14px', fontWeight: 600 }}>
-					New farmer? <Link to="/register" style={{ color: '#10b981', textDecoration: 'none', fontWeight: 800 }}>Create Profile</Link>
+				<div style={{ marginTop: '40px', color: 'var(--text-secondary)', fontSize: '14px', fontWeight: 600 }}>
+					New farmer? <Link to="/register" style={{ color: 'var(--accent-color)', textDecoration: 'none', fontWeight: 800 }}>Create Profile</Link>
 				</div>
 			</div>
 		</div>

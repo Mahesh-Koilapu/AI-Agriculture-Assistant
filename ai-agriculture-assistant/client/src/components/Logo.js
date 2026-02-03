@@ -4,13 +4,13 @@ const Logo = ({ size = 56, animated = true }) => {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 15 }}>
       <div className="beautiful-logo" style={{ 
-        background: 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)',
+        background: 'var(--bg-secondary)',
         width: size,
         height: size,
         borderRadius: 18,
         position: 'relative',
-        boxShadow: '0 12px 24px rgba(0,0,0,0.4)',
-        border: '1px solid rgba(255,255,255,0.1)',
+        boxShadow: '0 12px 24px var(--shadow-color)',
+        border: '1px solid var(--border-color)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -25,11 +25,11 @@ const Logo = ({ size = 56, animated = true }) => {
           )}
 
           {/* Farmer Hat (Main Structure) */}
-          <path d="M4 16C4 16 6 15 12 15C18 15 20 16 20 16" stroke="#fff" strokeWidth="1.5" strokeLinecap="round"/>
-          <path d="M7 15V13C7 10.2386 9.23858 8 12 8C14.7614 8 17 10.2386 17 13V15" stroke="#fff" strokeWidth="1.5" strokeLinecap="round"/>
+          <path d="M4 16C4 16 6 15 12 15C18 15 20 16 20 16" stroke="var(--text-primary)" strokeWidth="1.5" strokeLinecap="round"/>
+          <path d="M7 15V13C7 10.2386 9.23858 8 12 8C14.7614 8 17 10.2386 17 13V15" stroke="var(--text-primary)" strokeWidth="1.5" strokeLinecap="round"/>
           
           {/* Facial/Human Element */}
-          <circle cx="12" cy="18" r="2" stroke="#fff" strokeWidth="1.2" />
+          <circle cx="12" cy="18" r="2" stroke="var(--text-primary)" strokeWidth="1.2" />
 
           {/* Farmer with Materials - Sickle & Wheat Grain */}
           <g className={animated ? "logo-tools" : ""}>
@@ -63,8 +63,8 @@ const Logo = ({ size = 56, animated = true }) => {
         <div style={{ position: 'absolute', width: '100%', height: '100%', borderRadius: 18, background: 'radial-gradient(circle, rgba(16,185,129,0.15) 0%, transparent 80%)', pointerEvents: 'none' }}></div>
       </div>
       <div>
-        <h1 style={{ margin: 0, fontSize: 24, fontWeight: 900, letterSpacing: '-1px', color: '#fff' }}>Agro<span style={{ color: '#10b981' }}>AI</span></h1>
-        <p style={{ margin: 0, fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '3px', color: 'rgba(255,255,255,0.7)' }}>Smart Farming</p>
+        <h1 style={{ margin: 0, fontSize: 24, fontWeight: 900, letterSpacing: '-1px', color: 'var(--text-primary)' }}>Agro<span style={{ color: '#10b981' }}>AI</span></h1>
+        <p style={{ margin: 0, fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '3px', color: 'var(--text-secondary)' }}>Smart Farming</p>
       </div>
     </div>
   );

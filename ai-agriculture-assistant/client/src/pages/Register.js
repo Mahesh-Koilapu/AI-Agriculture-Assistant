@@ -15,7 +15,7 @@ const languages = [
 	"Afrikaans", "Hebrew", "Greek"
 ];
 
-const Register = ({ setToken }) => {
+const Register = ({ setToken, theme, toggleTheme }) => {
 	const [name, setName] = useState('');
 	const [email, setEmail] = useState('');
 	const [password, setPassword] = useState('');
@@ -44,17 +44,41 @@ const Register = ({ setToken }) => {
 	};
 
 	return (
-		<div className="login-page-container">
+		<div className="login-page-container" style={{ background: 'var(--bg-primary)' }}>
 			{/* Animated Background Elements */}
 			<div className="login-bg-blob"></div>
 			<div className="login-bg-blob secondary"></div>
+
+			<div style={{ position: 'absolute', top: 30, right: 30, zIndex: 100 }}>
+				<button 
+					onClick={toggleTheme}
+					style={{ 
+						background: 'var(--glass-bg)', 
+						border: '1px solid var(--glass-border)',
+						borderRadius: 12, 
+						padding: '10px 15px',
+						fontSize: 18,
+						cursor: 'pointer',
+						display: 'flex',
+						alignItems: 'center',
+						justifyContent: 'center',
+						transition: 'all 0.2s',
+						boxShadow: '0 4px 12px var(--shadow-color)',
+						color: 'var(--text-primary)',
+						backdropFilter: 'blur(10px)'
+					}}
+					title={theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+				>
+					{theme === 'light' ? '🌙' : '☀️'}
+				</button>
+			</div>
 			
-			<div className="login-card glass-card-dark animate-up" style={{ 
+			<div className="login-card animate-up" style={{ 
 				maxWidth: '650px',
-				background: 'rgba(15, 23, 42, 0.7)', 
+				background: 'var(--glass-bg)', 
 				backdropFilter: 'blur(30px)',
-				border: '1px solid rgba(255, 255, 255, 0.1)',
-				boxShadow: '0 50px 100px rgba(0,0,0,0.5)',
+				border: '1px solid var(--glass-border)',
+				boxShadow: '0 50px 100px var(--shadow-color)',
 				padding: '60px 50px'
 			}}>
 				<div style={{ display: 'flex', justifyContent: 'center', marginBottom: '40px' }}>
@@ -64,7 +88,7 @@ const Register = ({ setToken }) => {
 				<form onSubmit={handleSubmit} className="login-form">
 					<div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
 						<div className="input-group">
-							<label style={{ color: '#10b981', textTransform: 'uppercase', letterSpacing: '1px', fontSize: '11px', fontWeight: 900 }}>Farmer Name</label>
+							<label style={{ color: 'var(--accent-color)', textTransform: 'uppercase', letterSpacing: '1px', fontSize: '11px', fontWeight: 900 }}>Farmer Name</label>
 							<input 
 								type="text" 
 								placeholder="Mahesh Koilapu" 
@@ -72,39 +96,40 @@ const Register = ({ setToken }) => {
 								onChange={e => setName(e.target.value)} 
 								required 
 								style={{ 
-									background: 'rgba(255, 255, 255, 0.05)', 
-									border: '1px solid rgba(255, 255, 255, 0.1)',
+									background: 'var(--input-bg)', 
+									border: '1px solid var(--glass-border)',
 									padding: '16px',
 									borderRadius: '14px',
-									fontSize: '15px'
+									fontSize: '15px',
+									color: 'var(--input-text)'
 								}}
 							/>
 						</div>
 						<div className="input-group">
-							<label style={{ color: '#10b981', textTransform: 'uppercase', letterSpacing: '1px', fontSize: '11px', fontWeight: 900 }}>Local Dialect</label>
+							<label style={{ color: 'var(--accent-color)', textTransform: 'uppercase', letterSpacing: '1px', fontSize: '11px', fontWeight: 900 }}>Local Dialect</label>
 							<select 
 								value={language} 
 								onChange={e => setLanguage(e.target.value)}
 								style={{ 
-									background: 'rgba(255, 255, 255, 0.05)', 
-									border: '1px solid rgba(255, 255, 255, 0.1)',
+									background: 'var(--input-bg)', 
+									border: '1px solid var(--glass-border)',
 									borderRadius: '14px',
 									padding: '16px',
-									color: '#fff',
+									color: 'var(--input-text)',
 									fontSize: '15px',
 									width: '100%',
 									appearance: 'none'
 								}}
 							>
 								{languages.map(lang => (
-									<option key={lang} value={lang} style={{ background: '#0f172a' }}>{lang}</option>
+									<option key={lang} value={lang} style={{ background: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>{lang}</option>
 								))}
 							</select>
 						</div>
 					</div>
 
 					<div className="input-group">
-						<label style={{ color: '#10b981', textTransform: 'uppercase', letterSpacing: '1px', fontSize: '11px', fontWeight: 900 }}>Communication Email</label>
+						<label style={{ color: 'var(--accent-color)', textTransform: 'uppercase', letterSpacing: '1px', fontSize: '11px', fontWeight: 900 }}>Communication Email</label>
 						<input 
 							type="email" 
 							placeholder="mahesh@gmail.com" 
@@ -112,17 +137,18 @@ const Register = ({ setToken }) => {
 							onChange={e => setEmail(e.target.value)} 
 							required 
 							style={{ 
-								background: 'rgba(255, 255, 255, 0.05)', 
-								border: '1px solid rgba(255, 255, 255, 0.1)',
+								background: 'var(--input-bg)', 
+								border: '1px solid var(--glass-border)',
 								padding: '16px',
 								borderRadius: '14px',
-								fontSize: '15px'
+								fontSize: '15px',
+								color: 'var(--input-text)'
 							}}
 						/>
 					</div>
 					
 					<div className="input-group">
-						<label style={{ color: '#10b981', textTransform: 'uppercase', letterSpacing: '1px', fontSize: '11px', fontWeight: 900 }}>Secure Key</label>
+						<label style={{ color: 'var(--accent-color)', textTransform: 'uppercase', letterSpacing: '1px', fontSize: '11px', fontWeight: 900 }}>Secure Key</label>
 						<input 
 							type="password" 
 							placeholder="••••••••" 
@@ -130,11 +156,12 @@ const Register = ({ setToken }) => {
 							onChange={e => setPassword(e.target.value)} 
 							required 
 							style={{ 
-								background: 'rgba(255, 255, 255, 0.05)', 
-								border: '1px solid rgba(255, 255, 255, 0.1)',
+								background: 'var(--input-bg)', 
+								border: '1px solid var(--glass-border)',
 								padding: '16px',
 								borderRadius: '14px',
-								fontSize: '15px'
+								fontSize: '15px',
+								color: 'var(--input-text)'
 							}}
 						/>
 					</div>
@@ -147,7 +174,7 @@ const Register = ({ setToken }) => {
 							height: '55px',
 							borderRadius: '14px',
 							marginTop: '15px',
-							background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+							background: 'linear-gradient(135deg, var(--accent-color) 0%, var(--accent-hover) 100%)',
 							fontSize: '16px',
 							fontWeight: 900,
 							letterSpacing: '1px'
@@ -159,8 +186,8 @@ const Register = ({ setToken }) => {
 
 				{error && <ErrorMessage className="mt-4">{error}</ErrorMessage>}
 
-				<div style={{ marginTop: '30px', color: 'rgba(255, 255, 255, 0.5)', fontSize: '14px', fontWeight: 600 }}>
-					Already initialized? <Link to="/login" style={{ color: '#10b981', textDecoration: 'none', fontWeight: 800 }}>System Login</Link>
+				<div style={{ marginTop: '30px', color: 'var(--text-secondary)', fontSize: '14px', fontWeight: 600 }}>
+					Already initialized? <Link to="/login" style={{ color: 'var(--accent-color)', textDecoration: 'none', fontWeight: 800 }}>System Login</Link>
 				</div>
 			</div>
 		</div>

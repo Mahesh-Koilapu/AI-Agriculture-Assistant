@@ -5,6 +5,7 @@ import Loader from '../components/Loader';
 import ErrorMessage from '../components/ErrorMessage';
 import WeatherView from '../components/WeatherView';
 import MarketView from '../components/MarketView';
+import CommunityView from '../components/CommunityView';
 import Logo from '../components/Logo';
 
 const crops = [
@@ -41,12 +42,63 @@ const languages = [
 	"Afrikaans", "Hebrew", "Greek"
 ];
 
-const Dashboard = ({ token, setToken }) => {
+const Dashboard = ({ token, setToken, theme, toggleTheme }) => {
 	const [view, setView] = useState('home'); // 'home' or 'diagnosis'
 	const [crop, setCrop] = useState('');
 	const [problemType, setProblemType] = useState('');
 	const [selectedLanguage, setSelectedLanguage] = useState('English');
 	const [description, setDescription] = useState('');
+	const [isListening, setIsListening] = useState(false);
+
+	const startListening = () => {
+		const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+		if (!SpeechRecognition) {
+			alert("Voice recognition is not supported in this browser. Please use Chrome.");
+			return;
+		}
+
+		if (isListening) {
+			window.recognitionInstance?.stop();
+			setIsListening(false);
+			return;
+		}
+
+		const recognition = new SpeechRecognition();
+		window.recognitionInstance = recognition;
+		
+		recognition.lang = selectedLanguage === 'English' ? 'en-US' : 
+						   selectedLanguage === 'Hindi' ? 'hi-IN' : 
+						   selectedLanguage === 'Telugu' ? 'te-IN' : 'en-US';
+		recognition.continuous = true;
+		recognition.interimResults = true;
+
+		recognition.onstart = () => {
+			setIsListening(true);
+		};
+
+		recognition.onresult = (event) => {
+			let finalTranscript = '';
+			for (let i = event.resultIndex; i < event.results.length; ++i) {
+				if (event.results[i].isFinal) {
+					finalTranscript += event.results[i][0].transcript;
+				}
+			}
+			if (finalTranscript) {
+				setDescription(prev => prev ? prev + ' ' + finalTranscript : finalTranscript);
+			}
+		};
+
+		recognition.onerror = (event) => {
+			console.error("Speech recognition error:", event.error);
+			setIsListening(false);
+		};
+
+		recognition.onend = () => {
+			setIsListening(false);
+		};
+
+		recognition.start();
+	};
 	const [image, setImage] = useState(null);
 	const [previewUrl, setPreviewUrl] = useState(null);
 	const [response, setResponse] = useState('');
@@ -152,31 +204,31 @@ const Dashboard = ({ token, setToken }) => {
 		<div 
 			onClick={onClick}
 			style={{ 
-				background: primary ? 'linear-gradient(135deg, #10b981 0%, #059669 100%)' : 'rgba(255, 255, 255, 0.12)',
-				color: '#fff',
+				background: primary ? 'linear-gradient(135deg, #10b981 0%, #059669 100%)' : 'var(--bg-secondary)',
+				color: primary ? '#fff' : 'var(--text-primary)',
 				padding: '45px 32px',
 				borderRadius: 35,
-				boxShadow: primary ? '0 25px 50px rgba(16, 185, 129, 0.4)' : '0 25px 60px rgba(0,0,0,0.3)',
-				border: primary ? '1px solid rgba(255, 255, 255, 0.3)' : '1px solid rgba(255, 255, 255, 0.15)',
+				boxShadow: primary ? '0 25px 50px rgba(16, 185, 129, 0.4)' : '0 25px 60px var(--shadow-color)',
+				border: primary ? '1px solid rgba(255, 255, 255, 0.3)' : '1px solid var(--border-color)',
 				cursor: 'pointer',
 				transition: 'all 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
 				backdropFilter: 'blur(30px)',
 				position: 'relative',
 				overflow: 'hidden'
 			}}
-			onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-15px) scale(1.03)'; e.currentTarget.style.background = primary ? 'linear-gradient(135deg, #10b981 0%, #059669 100%)' : 'rgba(255, 255, 255, 0.18)'; }}
-			onMouseOut={e => { e.currentTarget.style.transform = 'translateY(0) scale(1)'; e.currentTarget.style.background = primary ? 'linear-gradient(135deg, #10b981 0%, #059669 100%)' : 'rgba(255, 255, 255, 0.12)'; }}
+			onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-15px) scale(1.03)'; e.currentTarget.style.background = primary ? 'linear-gradient(135deg, #10b981 0%, #059669 100%)' : 'var(--bg-secondary)'; e.currentTarget.style.boxShadow = primary ? '0 30px 60px rgba(16, 185, 129, 0.5)' : '0 30px 70px var(--shadow-color)'; }}
+			onMouseOut={e => { e.currentTarget.style.transform = 'translateY(0) scale(1)'; e.currentTarget.style.background = primary ? 'linear-gradient(135deg, #10b981 0%, #059669 100%)' : 'var(--bg-secondary)'; e.currentTarget.style.boxShadow = primary ? '0 25px 50px rgba(16, 185, 129, 0.4)' : '0 25px 60px var(--shadow-color)'; }}
 		>
 			<div style={{ fontSize: 48, marginBottom: 25, filter: 'drop-shadow(0 10px 20px rgba(0,0,0,0.2))' }}>{icon}</div>
 			<h4 style={{ margin: '0 0 12px 0', fontSize: 24, fontWeight: 900, letterSpacing: '-0.5px', color: primary ? '#fff' : '#10b981' }}>{title}</h4>
-			<p style={{ margin: 0, fontSize: 16, opacity: 0.9, lineHeight: 1.6, fontWeight: 500 }}>{desc}</p>
+			<p style={{ margin: 0, fontSize: 16, opacity: 0.9, lineHeight: 1.6, fontWeight: 500, color: primary ? '#fff' : 'var(--text-secondary)' }}>{desc}</p>
 		</div>
 	);
 
 	const FeatureItem = ({ icon, text }) => (
 		<div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
 			<span style={{ fontSize: 20 }}>{icon}</span>
-			<p style={{ margin: 0, fontSize: 15, color: '#64748b', fontWeight: 500 }}>{text}</p>
+			<p style={{ margin: 0, fontSize: 15, color: 'var(--text-secondary)', fontWeight: 500 }}>{text}</p>
 		</div>
 	);
 
@@ -184,14 +236,15 @@ const Dashboard = ({ token, setToken }) => {
 		<div style={{ 
 			height: '100vh', 
 			width: '100vw',
-			background: '#f8fafc',
-			backgroundImage: 'radial-gradient(at 0% 0%, rgba(74, 222, 128, 0.05) 0, transparent 50%), radial-gradient(at 50% 0%, rgba(34, 197, 94, 0.05) 0, transparent 50%), radial-gradient(at 100% 0%, rgba(21, 128, 61, 0.05) 0, transparent 50%)',
+			background: 'var(--bg-primary)',
+			backgroundImage: theme === 'light' ? 'radial-gradient(at 0% 0%, rgba(74, 222, 128, 0.05) 0, transparent 50%), radial-gradient(at 50% 0%, rgba(34, 197, 94, 0.05) 0, transparent 50%), radial-gradient(at 100% 0%, rgba(21, 128, 61, 0.05) 0, transparent 50%)' : 'none',
 			display: 'flex', 
 			flexDirection: 'column', 
 			overflow: 'hidden',
 			position: 'fixed',
 			top: 0,
-			left: 0
+			left: 0,
+			transition: 'background 0.3s ease'
 		}}>
 			
 			<div key={view} style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
@@ -200,6 +253,8 @@ const Dashboard = ({ token, setToken }) => {
 					<WeatherView onBack={() => setView('home')} />
 				) : view === 'market' ? (
 					<MarketView onBack={() => setView('home')} />
+				) : view === 'community' ? (
+					<CommunityView onBack={() => setView('home')} />
 				) : view === 'home' ? (
 				<div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', position: 'relative' }}>
 					<div style={{ 
@@ -289,7 +344,7 @@ const Dashboard = ({ token, setToken }) => {
 										title="Community" 
 										desc="Connect with other farmers and experts." 
 										icon="🤝" 
-										onClick={() => alert('Community Forum feature coming soon!')}
+										onClick={() => setView('community')}
 									/>
 								</div>
 							</div>
@@ -298,8 +353,8 @@ const Dashboard = ({ token, setToken }) => {
 						<div className="stagger-in" style={{ animationDelay: '0.6s', maxWidth: 1400, width: '100%', margin: '0 auto', padding: '0 40px 60px' }}>
 							<div className="glass-card" style={{ borderRadius: 48, padding: '60px 80px' }}>
 								<div style={{ textAlign: 'center', marginBottom: 60 }}>
-									<h3 style={{ fontSize: 40, fontWeight: 900, color: '#1e293b', marginBottom: 16, letterSpacing: '-1px' }}>Why Farmers Trust <span style={{ color: '#10b981' }}>AgroAI</span></h3>
-									<p style={{ color: '#64748b', fontSize: 18, fontWeight: 500, maxWidth: 600, margin: '0 auto' }}>Combining deep agricultural expertise with state-of-the-art AI technology.</p>
+									<h3 style={{ fontSize: 40, fontWeight: 900, color: 'var(--text-primary)', marginBottom: 16, letterSpacing: '-1px' }}>Why Farmers Trust <span style={{ color: '#10b981' }}>AgroAI</span></h3>
+									<p style={{ color: 'var(--text-secondary)', fontSize: 18, fontWeight: 500, maxWidth: 600, margin: '0 auto' }}>Combining deep agricultural expertise with state-of-the-art AI technology.</p>
 								</div>
 								<div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 40 }}>
 									<FeatureItem icon="🎯" text="98% accuracy in pest and disease identification." />
@@ -341,47 +396,67 @@ const Dashboard = ({ token, setToken }) => {
 							>
 								<span style={{ fontSize: 18 }}>🏠</span> Home
 							</button>
-							<div style={{ background: '#fff', padding: '12px 20px', borderRadius: 14, boxShadow: '0 4px 6px rgba(0,0,0,0.02)', border: '1px solid rgba(0,0,0,0.03)', display: 'flex', alignItems: 'center', gap: 10 }}>
+							<div style={{ background: 'var(--bg-secondary)', padding: '12px 20px', borderRadius: 14, boxShadow: '0 4px 6px var(--shadow-color)', border: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', gap: 10 }}>
 								<div style={{ width: 8, height: 8, borderRadius: '50%', background: '#22c55e', animation: 'pulse-dot 2s infinite' }}></div>
-								<span style={{ fontSize: 13, fontWeight: 700, color: '#475569' }}>AI Expert Online</span>
+								<span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-secondary)' }}>AI Expert Online</span>
 							</div>
 						</div>
 					</div>
 					
 					<div style={{ display: 'flex', gap: 12 }}>
 							<button 
+								onClick={toggleTheme}
+								style={{ 
+									background: 'var(--bg-secondary)', 
+									border: '1px solid var(--border-color)',
+									borderRadius: 12, 
+									padding: '10px 15px',
+									fontSize: 18,
+									cursor: 'pointer',
+									display: 'flex',
+									alignItems: 'center',
+									justifyContent: 'center',
+									transition: 'all 0.2s',
+									boxShadow: '0 4px 12px var(--shadow-color)',
+									color: 'var(--text-primary)'
+								}}
+								title={theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+							>
+								{theme === 'light' ? '🌙' : '☀️'}
+							</button>
+							<button 
 								onClick={() => setShowHistory(!showHistory)} 
 								style={{ 
-									background: '#fff', 
-									border: '1px solid #e2e8f0',
+									background: 'var(--bg-secondary)', 
+									border: '1px solid var(--border-color)',
 									borderRadius: 12, 
 									padding: '10px 24px',
 									fontSize: 14,
 									fontWeight: 700,
-									color: '#1e293b',
+									color: 'var(--text-primary)',
 									cursor: 'pointer',
 									display: 'flex',
 									alignItems: 'center',
 									gap: 8,
 									transition: 'all 0.2s'
 								}}
-								onMouseOver={e => e.currentTarget.style.background = '#f1f5f9'}
-								onMouseOut={e => e.currentTarget.style.background = '#fff'}
+								onMouseOver={e => e.currentTarget.style.background = 'var(--bg-primary)'}
+								onMouseOut={e => e.currentTarget.style.background = 'var(--bg-secondary)'}
 							>
 								📊 {showHistory ? 'Hide History' : 'Activity History'}
 							</button>
 							<button 
 								onClick={handleLogout} 
 								style={{ 
-									background: '#1e293b', 
+									background: 'var(--text-primary)', 
 									border: 'none',
 									borderRadius: 12, 
 									padding: '10px 24px',
 									fontSize: 14,
 									fontWeight: 700,
-									color: '#fff',
+									color: 'var(--bg-primary)',
 									cursor: 'pointer',
-									boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+									boxShadow: '0 4px 12px var(--shadow-color)'
 								}}
 							>Logout</button>
 						</div>
@@ -392,21 +467,22 @@ const Dashboard = ({ token, setToken }) => {
 						{/* Left: Interactive Diagnosis Form */}
 						<div className="custom-scroll no-print stagger-in" style={{ 
 							flex: '0 0 460px', 
-							background: 'rgba(15, 23, 42, 0.85)', 
+							background: 'var(--bg-secondary)', 
 							padding: '45px 40px', 
 							borderRadius: 45, 
-							boxShadow: '0 40px 100px rgba(0,0,0,0.5)', 
-							border: '1px solid rgba(255, 255, 255, 0.1)', 
+							boxShadow: '0 40px 100px var(--shadow-color)', 
+							border: '1px solid var(--border-color)', 
 							overflowY: 'auto',
 							display: 'flex',
 							flexDirection: 'column',
 							backdropFilter: 'blur(30px) saturate(150%)',
 							position: 'relative',
-							zIndex: 2
+							zIndex: 2,
+							transition: 'background 0.3s ease'
 						}}>
 							<div style={{ marginBottom: 25, textAlign: 'left' }}>
 								<h3 style={{ color: '#10b981', margin: '0 0 8px 0', fontSize: 28, fontWeight: 900, letterSpacing: '-1.2px', textShadow: '0 0 15px rgba(16, 185, 129, 0.3)' }}>Quick Diagnosis</h3>
-								<p style={{ margin: 0, color: 'rgba(255, 255, 255, 0.9)', fontSize: 14, fontWeight: 500, lineHeight: 1.4 }}>Fill in the details below to receive expert AI-powered solutions.</p>
+								<p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: 14, fontWeight: 500, lineHeight: 1.4 }}>Fill in the details below to receive expert AI-powered solutions.</p>
 							</div>
 
 							<form onSubmit={handleSubmit} style={{ 
@@ -429,21 +505,21 @@ const Dashboard = ({ token, setToken }) => {
 											width: '100%', 
 											padding: '14px 20px', 
 											borderRadius: 16, 
-											border: '1px solid rgba(255,255,255,0.15)', 
-											background: 'rgba(255,255,255,0.05)', 
+											border: '1px solid var(--border-color)', 
+											background: 'var(--input-bg)', 
 											fontSize: 14, 
 											fontWeight: 700,
-											color: '#fff',
+											color: 'var(--text-primary)',
 											appearance: 'none',
 											cursor: 'pointer',
 											transition: 'all 0.3s',
 											backdropFilter: 'blur(10px)'
 										}}
-										onFocus={e => { e.target.style.borderColor = '#10b981'; e.target.style.background = 'rgba(255,255,255,0.1)'; }}
-										onBlur={e => { e.target.style.borderColor = 'rgba(255,255,255,0.15)'; e.target.style.background = 'rgba(255,255,255,0.05)'; }}
+										onFocus={e => { e.target.style.borderColor = '#10b981'; e.target.style.background = 'var(--bg-primary)'; }}
+										onBlur={e => { e.target.style.borderColor = 'var(--border-color)'; e.target.style.background = 'var(--input-bg)'; }}
 										>
-											<option value="" style={{ background: '#0f172a', color: '#fff' }}>Select your crop</option>
-											{crops.map(c => <option key={c} value={c} style={{ background: '#0f172a', color: '#fff' }}>{c}</option>)}
+											<option value="" style={{ background: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>Select your crop</option>
+											{crops.map(c => <option key={c} value={c} style={{ background: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>{c}</option>)}
 										</select>
 										<span style={{ position: 'absolute', right: 20, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: '#10b981', fontSize: 12 }}>▼</span>
 									</div>
@@ -463,21 +539,21 @@ const Dashboard = ({ token, setToken }) => {
 											width: '100%', 
 											padding: '14px 20px', 
 											borderRadius: 16, 
-											border: '1px solid rgba(255,255,255,0.15)', 
-											background: 'rgba(255,255,255,0.05)', 
+											border: '1px solid var(--border-color)', 
+											background: 'var(--input-bg)', 
 											fontSize: 14, 
 											fontWeight: 700,
-											color: '#fff',
+											color: 'var(--text-primary)',
 											appearance: 'none',
 											cursor: 'pointer',
 											transition: 'all 0.3s',
 											backdropFilter: 'blur(10px)'
 										}}
-										onFocus={e => { e.target.style.borderColor = '#10b981'; e.target.style.background = 'rgba(255,255,255,0.1)'; }}
-										onBlur={e => { e.target.style.borderColor = 'rgba(255,255,255,0.15)'; e.target.style.background = 'rgba(255,255,255,0.05)'; }}
+										onFocus={e => { e.target.style.borderColor = '#10b981'; e.target.style.background = 'var(--bg-primary)'; }}
+										onBlur={e => { e.target.style.borderColor = 'var(--border-color)'; e.target.style.background = 'var(--input-bg)'; }}
 										>
-											<option value="" style={{ background: '#0f172a', color: '#fff' }}>What's the problem?</option>
-											{problems.map(p => <option key={p} value={p} style={{ background: '#0f172a', color: '#fff' }}>{p}</option>)}
+											<option value="" style={{ background: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>What's the problem?</option>
+											{problems.map(p => <option key={p} value={p} style={{ background: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>{p}</option>)}
 										</select>
 										<span style={{ position: 'absolute', right: 20, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: '#10b981', fontSize: 12 }}>▼</span>
 									</div>
@@ -498,20 +574,20 @@ const Dashboard = ({ token, setToken }) => {
 												width: '100%', 
 												padding: '14px 20px', 
 												borderRadius: 16, 
-												border: '1px solid rgba(255,255,255,0.15)', 
-												background: 'rgba(255,255,255,0.05)', 
+												border: '1px solid var(--border-color)', 
+												background: 'var(--input-bg)', 
 												fontSize: 14, 
 												fontWeight: 700,
-												color: '#fff',
+												color: 'var(--text-primary)',
 												appearance: 'none',
 												cursor: 'pointer',
 												transition: 'all 0.3s',
 												backdropFilter: 'blur(10px)'
 											}}
-											onFocus={e => { e.target.style.borderColor = '#10b981'; e.target.style.background = 'rgba(255,255,255,0.1)'; }}
-											onBlur={e => { e.target.style.borderColor = 'rgba(255,255,255,0.15)'; e.target.style.background = 'rgba(255,255,255,0.05)'; }}
+											onFocus={e => { e.target.style.borderColor = '#10b981'; e.target.style.background = 'var(--bg-primary)'; }}
+											onBlur={e => { e.target.style.borderColor = 'var(--border-color)'; e.target.style.background = 'var(--input-bg)'; }}
 											>
-												{languages.map(l => <option key={l} value={l} style={{ background: '#0f172a', color: '#fff' }}>{l}</option>)}
+												{languages.map(l => <option key={l} value={l} style={{ background: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>{l}</option>)}
 											</select>
 											<span style={{ position: 'absolute', right: 20, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: '#10b981', fontSize: 12 }}>▼</span>
 										</div>
@@ -531,20 +607,20 @@ const Dashboard = ({ token, setToken }) => {
 												width: '100%', 
 												padding: '14px 20px', 
 												borderRadius: 16, 
-												border: '1px solid rgba(255,255,255,0.15)', 
-												background: 'rgba(255,255,255,0.05)', 
+												border: '1px solid var(--border-color)', 
+												background: 'var(--input-bg)', 
 												fontSize: 14, 
 												fontWeight: 700,
-												color: '#fff',
+												color: 'var(--text-primary)',
 												appearance: 'none',
 												cursor: 'pointer',
 												transition: 'all 0.3s',
 												backdropFilter: 'blur(10px)'
 											}}
-											onFocus={e => { e.target.style.borderColor = '#10b981'; e.target.style.background = 'rgba(255,255,255,0.1)'; }}
-											onBlur={e => { e.target.style.borderColor = 'rgba(255,255,255,0.15)'; e.target.style.background = 'rgba(255,255,255,0.05)'; }}
+											onFocus={e => { e.target.style.borderColor = '#10b981'; e.target.style.background = 'var(--bg-primary)'; }}
+											onBlur={e => { e.target.style.borderColor = 'var(--border-color)'; e.target.style.background = 'var(--input-bg)'; }}
 											>
-												{languages.map(l => <option key={l} value={l} style={{ background: '#0f172a', color: '#fff' }}>{l}</option>)}
+												{languages.map(l => <option key={l} value={l} style={{ background: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>{l}</option>)}
 											</select>
 											<span style={{ position: 'absolute', right: 20, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: '#10b981', fontSize: 12 }}>▼</span>
 										</div>
@@ -552,14 +628,47 @@ const Dashboard = ({ token, setToken }) => {
 								</div>
 
 								<div className="input-group" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-									<label style={{ 
-										fontSize: 11, 
-										fontWeight: 900, 
-										color: '#10b981', 
-										textTransform: 'uppercase',
-										letterSpacing: '1.5px',
-										marginLeft: 4
-									}}>Detailed Observation</label>
+									<div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingRight: 10 }}>
+										<label style={{ 
+											fontSize: 11, 
+											fontWeight: 900, 
+											color: '#10b981', 
+											textTransform: 'uppercase',
+											letterSpacing: '1.5px',
+											marginLeft: 4
+										}}>Detailed Observation</label>
+										<button 
+											type="button"
+											onClick={startListening}
+											style={{
+												background: isListening ? '#ef4444' : '#10b981',
+												border: 'none',
+												borderRadius: '12px',
+												width: 40,
+												height: 40,
+												display: 'flex',
+												alignItems: 'center',
+												justifyContent: 'center',
+												cursor: 'pointer',
+												color: 'var(--text-primary)',
+												transition: 'all 0.3s',
+												boxShadow: isListening ? '0 0 20px #ef4444' : '0 0 15px rgba(16, 185, 129, 0.3)',
+												animation: isListening ? 'pulse-mic 1.5s infinite' : 'none'
+											}}
+											title={isListening ? "Stop listening" : "Start voice input"}
+										>
+											{isListening ? (
+												<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+													<rect x="6" y="6" width="12" height="12" rx="2" />
+												</svg>
+											) : (
+												<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+													<path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+													<path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+												</svg>
+											)}
+										</button>
+									</div>
 									<textarea 
 										placeholder="Describe symptoms (e.g., spots on leaves, wilting)..." 
 										value={description} 
@@ -568,19 +677,19 @@ const Dashboard = ({ token, setToken }) => {
 										style={{ 
 											width: '100%', 
 											borderRadius: 18, 
-											border: '1px solid rgba(255,255,255,0.15)', 
-											background: 'rgba(255,255,255,0.05)', 
+											border: '1px solid var(--border-color)', 
+											background: 'var(--input-bg)', 
 											fontSize: 14, 
 											fontWeight: 600,
-											color: '#fff',
+											color: 'var(--text-primary)',
 											minHeight: 100, 
 											padding: '14px 20px',
 											resize: 'none',
 											transition: 'all 0.3s',
 											backdropFilter: 'blur(10px)'
 										}}
-										onFocus={e => { e.target.style.borderColor = '#10b981'; e.target.style.background = 'rgba(255,255,255,0.1)'; }}
-										onBlur={e => { e.target.style.borderColor = 'rgba(255,255,255,0.15)'; e.target.style.background = 'rgba(255,255,255,0.05)'; }}
+										onFocus={e => { e.target.style.borderColor = '#10b981'; e.target.style.background = 'var(--bg-primary)'; }}
+										onBlur={e => { e.target.style.borderColor = 'var(--border-color)'; e.target.style.background = 'var(--input-bg)'; }}
 									/>
 								</div>
 
@@ -601,8 +710,8 @@ const Dashboard = ({ token, setToken }) => {
 										gap: 12, 
 										padding: previewUrl ? '10px' : '30px', 
 										borderRadius: 20, 
-										border: '2px dashed rgba(255,255,255,0.2)', 
-										background: 'rgba(255,255,255,0.03)', 
+										border: '2px dashed var(--border-color)', 
+										background: 'var(--input-bg)', 
 										cursor: 'pointer',
 										transition: 'all 0.3s',
 										textAlign: 'center',
@@ -612,7 +721,7 @@ const Dashboard = ({ token, setToken }) => {
 										backdropFilter: 'blur(10px)'
 									}}
 									onMouseOver={e => { e.currentTarget.style.borderColor = '#10b981'; e.currentTarget.style.background = 'rgba(16, 185, 129, 0.05)'; }}
-									onMouseOut={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.2)'; e.currentTarget.style.background = 'rgba(255,255,255,0.03)'; }}
+									onMouseOut={e => { e.currentTarget.style.borderColor = 'var(--border-color)'; e.currentTarget.style.background = 'var(--input-bg)'; }}
 									>
 										{previewUrl ? (
 											<div style={{ position: 'relative', width: '100%', height: '100%' }}>
@@ -623,10 +732,10 @@ const Dashboard = ({ token, setToken }) => {
 											<div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
 												<span style={{ fontSize: 32 }}>📸</span>
 												<div>
-													<span style={{ display: 'block', fontSize: 15, fontWeight: 700, color: '#fff' }}>
+													<span style={{ display: 'block', fontSize: 15, fontWeight: 700, color: 'var(--text-primary)' }}>
 														{image ? image.name : 'Take or upload a photo'}
 													</span>
-													<span style={{ display: 'block', fontSize: 13, color: 'rgba(255,255,255,0.6)', marginTop: 4 }}>High quality images help AI accuracy</span>
+													<span style={{ display: 'block', fontSize: 13, color: 'var(--text-secondary)', marginTop: 4 }}>High quality images help AI accuracy</span>
 												</div>
 											</div>
 										)}
@@ -668,11 +777,11 @@ const Dashboard = ({ token, setToken }) => {
 						{/* Right: Premium AI Insight Board */}
 						<div className="custom-scroll stagger-in" style={{ 
 							flex: 1, 
-							background: 'rgba(15, 23, 42, 0.7)', 
+							background: 'var(--card-bg)', 
 							backdropFilter: 'blur(50px) saturate(200%)',
 							borderRadius: 45, 
-							boxShadow: '0 50px 120px rgba(0,0,0,0.6)', 
-							border: '1px solid rgba(16, 185, 129, 0.2)', 
+							boxShadow: '0 50px 120px var(--shadow-color)', 
+							border: '1px solid var(--border-color)', 
 							overflowY: 'auto',
 							display: 'flex',
 							flexDirection: 'column',
@@ -685,9 +794,9 @@ const Dashboard = ({ token, setToken }) => {
 										<div>
 											<div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
 												<span style={{ padding: '8px 16px', background: 'rgba(16, 185, 129, 0.15)', color: '#10b981', borderRadius: 12, fontSize: 11, fontWeight: 900, textTransform: 'uppercase', letterSpacing: '2px', border: '1px solid rgba(16, 185, 129, 0.4)', boxShadow: '0 0 15px rgba(16, 185, 129, 0.2)' }}>High Precision</span>
-												<span style={{ padding: '8px 16px', background: 'rgba(255, 255, 255, 0.05)', color: 'rgba(255,255,255,0.6)', borderRadius: 12, fontSize: 11, fontWeight: 900, textTransform: 'uppercase', letterSpacing: '2px' }}>Agro-AI 4.0</span>
+												<span style={{ padding: '8px 16px', background: 'var(--input-bg)', color: 'var(--text-secondary)', borderRadius: 12, fontSize: 11, fontWeight: 900, textTransform: 'uppercase', letterSpacing: '2px' }}>Agro-AI 4.0</span>
 											</div>
-											<h3 style={{ color: '#fff', margin: 0, fontSize: 28, fontWeight: 900, letterSpacing: '-1.2px', textShadow: '0 0 30px rgba(16, 185, 129, 0.4)' }}>
+											<h3 style={{ color: 'var(--text-primary)', margin: 0, fontSize: 28, fontWeight: 900, letterSpacing: '-1.2px', textShadow: theme === 'dark' ? '0 0 30px rgba(16, 185, 129, 0.4)' : 'none' }}>
 												{reportMetadata.type === 'Crop Suggestion & Cost' ? 'Smart Recommendation' : 'Diagnosis Report'}
 											</h3>
 										</div>
@@ -696,13 +805,13 @@ const Dashboard = ({ token, setToken }) => {
 												onClick={handlePrint}
 												className="no-print"
 												style={{
-													background: 'rgba(255, 255, 255, 0.08)',
-													border: '1px solid rgba(255, 255, 255, 0.2)',
+													background: 'var(--input-bg)',
+													border: '1px solid var(--border-color)',
 													borderRadius: 16,
 													padding: '10px 22px',
 													fontSize: 13,
 													fontWeight: 900,
-													color: '#fff',
+													color: 'var(--text-primary)',
 													cursor: 'pointer',
 													display: 'flex',
 													alignItems: 'center',
@@ -710,12 +819,12 @@ const Dashboard = ({ token, setToken }) => {
 													backdropFilter: 'blur(15px)',
 													transition: 'all 0.3s'
 												}}
-												onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)'; e.currentTarget.style.borderColor = '#10b981'; }}
-												onMouseOut={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'; e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.2)'; }}
+												onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.background = 'var(--bg-primary)'; e.currentTarget.style.borderColor = '#10b981'; }}
+												onMouseOut={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.background = 'var(--input-bg)'; e.currentTarget.style.borderColor = 'var(--border-color)'; }}
 											>
 												📥 Export PDF
 											</button>
-											<div style={{ background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)', width: 54, height: 54, borderRadius: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 15px 35px rgba(16, 185, 129, 0.4)', border: '1px solid rgba(255, 255, 255, 0.2)' }}>
+											<div style={{ background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)', width: 54, height: 54, borderRadius: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 15px 35px rgba(16, 185, 129, 0.4)', border: '1px solid var(--border-color)' }}>
 												<svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 													<path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" stroke="white" strokeWidth="1.5" strokeLinejoin="round"/>
 													<circle cx="12" cy="12" r="3" stroke="white" strokeWidth="1.5"/>
@@ -731,13 +840,13 @@ const Dashboard = ({ token, setToken }) => {
 											return (
 												<div key={i} style={{ 
 													padding: isHeader ? '0' : '20px 25px',
-													background: isHeader ? 'transparent' : 'rgba(255, 255, 255, 0.03)',
+													background: isHeader ? 'transparent' : 'var(--input-bg)',
 													borderRadius: 20,
-													border: isHeader ? 'none' : '1px solid rgba(255, 255, 255, 0.08)',
-													boxShadow: isHeader ? 'none' : '0 15px 30px rgba(0,0,0,0.1)',
+													border: isHeader ? 'none' : '1px solid var(--border-color)',
+													boxShadow: isHeader ? 'none' : '0 15px 30px rgba(0,0,0,0.05)',
 													marginTop: isHeader && i !== 0 ? 25 : 0,
 													backdropFilter: isHeader ? 'none' : 'blur(20px)',
-													color: '#fff',
+													color: 'var(--text-primary)',
 													position: 'relative',
 													overflow: 'hidden'
 												}}>
@@ -745,7 +854,7 @@ const Dashboard = ({ token, setToken }) => {
 													<p style={{ 
 														margin: 0,
 														fontWeight: isHeader ? 900 : 500,
-														color: isHeader ? '#10b981' : 'rgba(255, 255, 255, 0.9)',
+														color: isHeader ? '#10b981' : 'var(--text-primary)',
 														fontSize: isHeader ? '20px' : '15px',
 														lineHeight: 1.5,
 														letterSpacing: isHeader ? '-0.5px' : 'normal',
@@ -761,15 +870,15 @@ const Dashboard = ({ token, setToken }) => {
 									<div style={{ 
 										marginTop: 40, 
 										padding: '30px', 
-										background: 'rgba(15, 23, 42, 0.9)', 
+										background: 'var(--card-bg)', 
 										borderRadius: 24, 
-										color: '#fff',
+										color: 'var(--text-primary)',
 										display: 'flex',
 										alignItems: 'center',
 										gap: 22,
-										boxShadow: '0 30px 60px rgba(15, 23, 42, 0.4)',
+										boxShadow: '0 30px 60px rgba(0,0,0,0.1)',
 										backdropFilter: 'blur(20px)',
-										border: '1px solid rgba(255, 255, 255, 0.1)'
+										border: '1px solid var(--border-color)'
 									}}>
 										<div style={{ fontSize: 44, filter: 'drop-shadow(0 0 20px rgba(16, 185, 129, 0.5))' }}>💡</div>
 										<div>
@@ -783,8 +892,8 @@ const Dashboard = ({ token, setToken }) => {
 							) : (
 								<div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 60, opacity: 0.6 }}>
 									<div style={{ fontSize: 100, marginBottom: 30, animation: 'float 6s ease-in-out infinite', filter: 'drop-shadow(0 0 30px rgba(16, 185, 129, 0.4))' }}>🌱</div>
-									<h3 style={{ fontSize: 32, fontWeight: 900, color: '#fff', margin: '0 0 12px 0', letterSpacing: '-1px' }}>Ready for Analysis</h3>
-									<p style={{ fontSize: 18, color: 'rgba(255, 255, 255, 0.7)', maxWidth: 400, fontWeight: 500, lineHeight: 1.6 }}>Submit your crop details to receive a detailed AI-powered diagnostic report.</p>
+									<h3 style={{ fontSize: 32, fontWeight: 900, color: 'var(--text-primary)', margin: '0 0 12px 0', letterSpacing: '-1px' }}>Ready for Analysis</h3>
+									<p style={{ fontSize: 18, color: 'var(--text-secondary)', maxWidth: 400, fontWeight: 500, lineHeight: 1.6 }}>Submit your crop details to receive a detailed AI-powered diagnostic report.</p>
 								</div>
 							)}
 						</div>
@@ -798,8 +907,8 @@ const Dashboard = ({ token, setToken }) => {
 				<style>{`
 					.custom-scroll::-webkit-scrollbar { width: 6px; }
 					.custom-scroll::-webkit-scrollbar-track { background: transparent; }
-					.custom-scroll::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
-					.custom-scroll::-webkit-scrollbar-thumb:hover { background: #cbd5e1; }
+					.custom-scroll::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 10px; }
+					.custom-scroll::-webkit-scrollbar-thumb:hover { background: #10b981; }
 
 					@keyframes fadeInScale {
 						from { opacity: 0; transform: scale(0.98) translateY(10px); }
@@ -813,6 +922,11 @@ const Dashboard = ({ token, setToken }) => {
 						0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.4); }
 						70% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
 						100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+					}
+					@keyframes pulse-mic {
+						0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+						70% { transform: scale(1.1); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+						100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
 					}
 					select:focus, textarea:focus {
 						border-color: #22c55e !important;
